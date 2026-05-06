@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXA — Connect Intelligence. Automate Everything.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #050d1a;
+    --navy2: #0a1628;
+    --navy3: #0f1f38;
+    --blue: #1a6cff;
+    --blue2: #0ea5e9;
+    --green: #00e5a0;
+    --green2: #10b981;
+    --white: #f0f6ff;
+    --muted: #6b84aa;
+    --glass: rgba(255,255,255,0.04);
+    --glass2: rgba(255,255,255,0.08);
+    --border: rgba(255,255,255,0.08);
+    --glow-blue: rgba(26,108,255,0.3);
+    --glow-green: rgba(0,229,160,0.2);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--green);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s ease;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,229,160,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: all 0.15s ease;
+  }
+
+  /* Noise Overlay */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events:none;
+    z-index:1000;
+    opacity:0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 60px;
+    background: rgba(5,13,26,0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 24px;
+    letter-spacing: 0.05em;
+    background: linear-gradient(135deg, var(--blue2), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .logo span { color: var(--white); -webkit-text-fill-color: var(--white); }
+  nav ul { list-style:none; display:flex; gap:36px; }
+  nav ul a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
+  }
+  nav ul a:hover { color: var(--white); }
+  .nav-cta {
+    background: linear-gradient(135deg, var(--blue), var(--green2));
+    color: var(--white) !important;
+    padding: 10px 22px;
+    border-radius: 6px;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    transition: opacity 0.2s !important;
+  }
+  .nav-cta:hover { opacity: 0.85; color: var(--white) !important; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 120px 60px 80px;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(26,108,255,0.15) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(0,229,160,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 20% 60%, rgba(14,165,233,0.06) 0%, transparent 60%);
+  }
+
+  /* Grid lines */
+  .grid-overlay {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 0%, transparent 80%);
+  }
+
+  /* Neural Network Canvas */
+  #neural-canvas {
+    position: absolute;
+    inset: 0;
+    opacity: 0.5;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    max-width: 900px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 7px 16px;
+    font-size: 12px;
+    font-family: 'Space Mono', monospace;
+    color: var(--green);
+    letter-spacing: 0.08em;
+    margin-bottom: 36px;
+    animation: fadeSlideDown 0.8s ease both;
+  }
+  .badge-dot {
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(48px, 7vw, 88px);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+    animation: fadeSlideUp 0.9s ease 0.1s both;
+  }
+  .hero-title .word-ai {
+    background: linear-gradient(135deg, var(--blue2) 0%, var(--green) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 580px;
+    margin: 0 auto 44px;
+    line-height: 1.7;
+    font-weight: 300;
+    animation: fadeSlideUp 0.9s ease 0.2s both;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    animation: fadeSlideUp 0.9s ease 0.3s both;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--blue), var(--green2));
+    color: white;
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    transition: all 0.3s;
+    box-shadow: 0 0 30px var(--glow-blue);
+  }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow: 0 0 50px var(--glow-blue); }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    color: var(--white);
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 15px;
+    text-decoration: none;
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+  }
+  .btn-secondary:hover { background:var(--glass2); border-color: rgba(255,255,255,0.15); transform:translateY(-2px); }
+
+  .hero-stats {
+    display: flex;
+    gap: 48px;
+    justify-content: center;
+    margin-top: 72px;
+    animation: fadeSlideUp 0.9s ease 0.4s both;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--blue2), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; letter-spacing: 0.05em; }
+
+  @keyframes fadeSlideDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeSlideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+  /* SECTIONS */
+  section { padding: 100px 60px; position: relative; }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--green);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .section-sub {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 520px;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+  .section-header { margin-bottom: 64px; }
+
+  /* WHAT IS NEXA */
+  #about {
+    background: linear-gradient(180deg, var(--navy) 0%, var(--navy2) 100%);
+  }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .about-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nexa-x {
+    position: relative;
+    width: 280px;
+    height: 280px;
+  }
+  .x-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    animation: rotate 20s linear infinite;
+  }
+  .x-ring::before {
+    content:'';
+    position:absolute;
+    width:10px;height:10px;
+    background:var(--green);
+    border-radius:50%;
+    top:-5px;left:50%;
+    transform:translateX(-50%);
+    box-shadow:0 0 12px var(--green);
+  }
+  .x-ring2 {
+    position: absolute;
+    inset: 20px;
+    border-radius: 50%;
+    border: 1px solid rgba(26,108,255,0.2);
+    animation: rotate 15s linear infinite reverse;
+  }
+  .x-ring2::before {
+    content:'';
+    position:absolute;
+    width:8px;height:8px;
+    background:var(--blue2);
+    border-radius:50%;
+    bottom:-4px;left:50%;
+    transform:translateX(-50%);
+    box-shadow:0 0 12px var(--blue2);
+  }
+  @keyframes rotate { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+  .x-center {
+    position: absolute;
+    inset: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, rgba(26,108,255,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .x-letter {
+    font-family: 'Syne', sans-serif;
+    font-size: 120px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--blue2), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+    filter: drop-shadow(0 0 40px rgba(26,108,255,0.5));
+  }
+
+  .about-points { display: flex; flex-direction: column; gap: 20px; margin-top: 32px; }
+  .about-point {
+    display: flex;
+    gap: 16px;
+    padding: 20px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: all 0.3s;
+  }
+  .about-point:hover { background:var(--glass2); border-color:rgba(0,229,160,0.2); transform:translateX(4px); }
+  .point-icon {
+    width: 40px;height:40px;
+    background: linear-gradient(135deg, rgba(26,108,255,0.2), rgba(0,229,160,0.2));
+    border-radius: 10px;
+    display: flex;align-items:center;justify-content:center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .point-text h4 { font-size:15px;font-weight:600;margin-bottom:4px; }
+  .point-text p { font-size:13px;color:var(--muted);line-height:1.5; }
+
+  /* AI AGENTS SYSTEM */
+  #agents {
+    background: var(--navy2);
+    overflow: hidden;
+  }
+  .agents-container { max-width: 1200px; margin: 0 auto; }
+  .agents-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 600px;
+    margin-top: 60px;
+  }
+
+  .core-node {
+    position: absolute;
+    width: 120px;height:120px;
+    background: linear-gradient(135deg, var(--navy3), rgba(26,108,255,0.2));
+    border: 1px solid rgba(26,108,255,0.5);
+    border-radius: 24px;
+    display: flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    gap: 6px;
+    box-shadow: 0 0 60px rgba(26,108,255,0.3), inset 0 0 40px rgba(26,108,255,0.05);
+    z-index: 10;
+  }
+  .core-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--blue2);
+  }
+  .core-icon { font-size: 32px; }
+
+  .agent-node {
+    position: absolute;
+    width: 100px;height:100px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    display: flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    gap: 6px;
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    transition: all 0.3s;
+    z-index: 10;
+  }
+  .agent-node:hover {
+    background: var(--glass2);
+    border-color: var(--green);
+    transform: scale(1.1);
+    box-shadow: 0 0 30px var(--glow-green);
+  }
+  .agent-icon { font-size: 26px; }
+  .agent-label { font-size: 9px;font-weight:600;letter-spacing:0.06em;color:var(--muted);text-align:center;line-height:1.3; }
+
+  .agent-node.n1 { top:20px;left:50%;transform:translateX(-50%); }
+  .agent-node.n2 { top:100px;right:80px; }
+  .agent-node.n3 { bottom:100px;right:80px; }
+  .agent-node.n4 { bottom:20px;left:50%;transform:translateX(-50%); }
+  .agent-node.n5 { bottom:100px;left:80px; }
+  .agent-node.n6 { top:100px;left:80px; }
+
+  /* Connection lines via SVG */
+  .connections-svg {
+    position:absolute;
+    inset:0;
+    width:100%;height:100%;
+    pointer-events:none;
+    z-index:5;
+  }
+
+  .agent-info-panel {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 20px;
+  }
+  .agent-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .agent-card::before {
+    content:'';
+    position:absolute;
+    top:0;left:0;right:0;
+    height:2px;
+    background: linear-gradient(90deg, var(--blue), var(--green));
+    opacity:0;
+    transition: opacity 0.3s;
+  }
+  .agent-card:hover { background:var(--glass2); border-color:rgba(0,229,160,0.2); transform:translateY(-4px); }
+  .agent-card:hover::before { opacity:1; }
+  .card-icon-wrap {
+    width:48px;height:48px;
+    background:linear-gradient(135deg,rgba(26,108,255,0.15),rgba(0,229,160,0.15));
+    border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;
+    margin-bottom:16px;
+  }
+  .agent-card h3 { font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:8px; }
+  .agent-card p { font-size:13px;color:var(--muted);line-height:1.6; }
+
+  /* FEATURES */
+  #features { background:var(--navy); }
+  .features-wrap { max-width:1200px;margin:0 auto; }
+  .features-grid { display:grid;grid-template-columns:1fr 1fr;gap:24px; }
+  .feature-block {
+    background:var(--glass);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:36px;
+    transition:all 0.3s;
+    position:relative;
+    overflow:hidden;
+  }
+  .feature-block.large { grid-column:span 1; }
+  .feature-block:hover { border-color:rgba(26,108,255,0.3); background:var(--glass2); }
+  .feature-block::after {
+    content:'';
+    position:absolute;
+    bottom:0;right:0;
+    width:120px;height:120px;
+    background:radial-gradient(circle,rgba(0,229,160,0.06) 0%,transparent 70%);
+    pointer-events:none;
+  }
+  .feature-tag {
+    font-family:'Space Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.12em;
+    color:var(--green);
+    background:rgba(0,229,160,0.08);
+    border:1px solid rgba(0,229,160,0.2);
+    padding:4px 10px;
+    border-radius:100px;
+    display:inline-block;
+    margin-bottom:20px;
+  }
+  .feature-block h3 { font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:12px; }
+  .feature-block p { font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:20px; }
+
+  .workflow-steps { display:flex;flex-direction:column;gap:8px;margin-top:16px; }
+  .wf-step {
+    display:flex;align-items:center;gap:12px;
+    padding:10px 14px;
+    background:rgba(255,255,255,0.03);
+    border-radius:8px;
+    border:1px solid var(--border);
+    font-size:13px;
+  }
+  .wf-arrow { color:var(--green);font-size:10px; }
+
+  .integration-logos {
+    display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;
+  }
+  .int-badge {
+    background:rgba(255,255,255,0.05);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:8px 14px;
+    font-size:12px;
+    font-weight:500;
+    color:var(--muted);
+    transition:all 0.2s;
+  }
+  .int-badge:hover { color:var(--white);border-color:rgba(255,255,255,0.2); }
+
+  /* USE CASES */
+  #usecases { background:var(--navy2); }
+  .cases-grid {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+    max-width:1200px;
+    margin:0 auto;
+  }
+  .case-card {
+    background:var(--glass);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:28px 24px;
+    text-align:center;
+    transition:all 0.35s;
+    position:relative;
+    overflow:hidden;
+  }
+  .case-card::before {
+    content:'';
+    position:absolute;
+    bottom:-60px;left:50%;transform:translateX(-50%);
+    width:120px;height:120px;
+    border-radius:50%;
+    transition:all 0.35s;
+    opacity:0.4;
+  }
+  .case-card.c1::before { background:radial-gradient(circle,var(--blue),transparent); }
+  .case-card.c2::before { background:radial-gradient(circle,var(--green),transparent); }
+  .case-card.c3::before { background:radial-gradient(circle,var(--blue2),transparent); }
+  .case-card.c4::before { background:radial-gradient(circle,#8b5cf6,transparent); }
+  .case-card:hover::before { bottom:-20px;opacity:0.7; }
+  .case-card:hover { transform:translateY(-6px);border-color:rgba(255,255,255,0.15); }
+  .case-emoji { font-size:36px;margin-bottom:16px;display:block; }
+  .case-card h3 { font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:10px; }
+  .case-card p { font-size:13px;color:var(--muted);line-height:1.6; }
+
+  /* ROADMAP */
+  #roadmap { background:var(--navy); }
+  .roadmap-track {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:0;
+    max-width:1200px;
+    margin:0 auto;
+    position:relative;
+  }
+  .roadmap-track::before {
+    content:'';
+    position:absolute;
+    top:28px;left:12.5%;right:12.5%;
+    height:1px;
+    background:linear-gradient(90deg,var(--blue),var(--green));
+    opacity:0.4;
+  }
+  .phase {
+    display:flex;flex-direction:column;align-items:center;
+    text-align:center;
+    padding:20px;
+    position:relative;
+  }
+  .phase-dot {
+    width:56px;height:56px;
+    border-radius:50%;
+    border:2px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Mono',monospace;
+    font-size:13px;
+    font-weight:700;
+    margin-bottom:20px;
+    position:relative;
+    z-index:2;
+    background:var(--navy);
+    transition:all 0.3s;
+  }
+  .phase.active .phase-dot {
+    border-color:var(--green);
+    color:var(--green);
+    box-shadow:0 0 20px var(--glow-green);
+    background:rgba(0,229,160,0.1);
+  }
+  .phase:not(.active) .phase-dot { color:var(--muted); }
+  .phase h4 { font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:8px; }
+  .phase p { font-size:12px;color:var(--muted);line-height:1.6; }
+  .phase-tag {
+    display:inline-block;
+    margin-bottom:10px;
+    font-size:10px;
+    font-family:'Space Mono',monospace;
+    padding:3px 10px;
+    border-radius:100px;
+    letter-spacing:0.08em;
+  }
+  .phase.active .phase-tag { background:rgba(0,229,160,0.1);color:var(--green);border:1px solid rgba(0,229,160,0.3); }
+  .phase:not(.active) .phase-tag { background:rgba(255,255,255,0.04);color:var(--muted);border:1px solid var(--border); }
+
+  /* CTA */
+  #cta {
+    background:linear-gradient(180deg,var(--navy2) 0%,var(--navy) 100%);
+    text-align:center;
+    padding:120px 60px;
+    position:relative;
+    overflow:hidden;
+  }
+  #cta::before {
+    content:'';
+    position:absolute;
+    top:50%;left:50%;transform:translate(-50%,-50%);
+    width:600px;height:600px;
+    background:radial-gradient(circle,rgba(26,108,255,0.1) 0%,transparent 70%);
+    pointer-events:none;
+  }
+  .cta-content { position:relative;z-index:10; }
+  .cta-title {
+    font-family:'Syne',sans-serif;
+    font-size:clamp(40px,5vw,72px);
+    font-weight:800;
+    letter-spacing:-0.02em;
+    line-height:1.05;
+    margin-bottom:20px;
+  }
+  .cta-sub { font-size:17px;color:var(--muted);margin-bottom:40px;line-height:1.7; }
+
+  /* FOOTER */
+  footer {
+    background:var(--navy);
+    border-top:1px solid var(--border);
+    padding:40px 60px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  footer .logo { font-size:20px; }
+  .footer-links { display:flex;gap:28px; }
+  .footer-links a { font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s; }
+  .footer-links a:hover { color:var(--white); }
+  .footer-right { font-size:12px;color:var(--muted); font-family:'Space Mono',monospace; }
+
+  /* Scroll reveal */
+  .reveal { opacity:0;transform:translateY(40px);transition:all 0.7s ease; }
+  .reveal.visible { opacity:1;transform:translateY(0); }
+
+  /* Floating particles */
+  .particle {
+    position:absolute;
+    border-radius:50%;
+    pointer-events:none;
+    animation:floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0% { transform:translateY(0) translateX(0);opacity:0; }
+    10% { opacity:1; }
+    90% { opacity:1; }
+    100% { transform:translateY(-100vh) translateX(30px);opacity:0; }
+  }
+
+  @media (max-width:900px) {
+    nav ul { display:none; }
+    nav { padding:16px 24px; }
+    section { padding:70px 24px; }
+    #hero { padding:100px 24px 60px; }
+    .about-grid { grid-template-columns:1fr; }
+    .features-grid { grid-template-columns:1fr; }
+    .cases-grid { grid-template-columns:1fr 1fr; }
+    .roadmap-track { grid-template-columns:1fr 1fr;gap:20px; }
+    .roadmap-track::before { display:none; }
+    .agent-info-panel { grid-template-columns:1fr; }
+    footer { flex-direction:column;gap:20px;text-align:center; }
+    .footer-links { justify-content:center; }
+    .hero-stats { gap:28px; }
+    .stat-num { font-size:24px; }
+    .nexa-x { width:200px;height:200px; }
+    .x-letter { font-size:88px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">NEX<span style="background:linear-gradient(135deg,#1a6cff,#00e5a0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">A</span></div>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#agents">Agents</a></li>
+    <li><a href="#features">Platform</a></li>
+    <li><a href="#usecases">Use Cases</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#cta" class="nav-cta">Start Building</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="grid-overlay"></div>
+  <canvas id="neural-canvas"></canvas>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      NEXA · NEXT EVOLUTION OF AI AGENTS
+    </div>
+
+    <h1 class="hero-title">
+      Build Your<br>
+      <span class="word-ai">AI Workforce</span><br>
+      with NEXA
+    </h1>
+
+    <p class="hero-sub">
+      Create, connect, and deploy intelligent AI agents that collaborate to grow your business — automatically, 24/7.
+    </p>
+
+    <div class="hero-buttons">
+      <a href="#features" class="btn-primary">
+        ⚡ Start Building Agents
+      </a>
+      <a href="#agents" class="btn-secondary">
+        ◎ Explore Ecosystem
+      </a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">6+</div>
+        <div class="stat-label">MODULAR AI AGENTS</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">AUTOMATION FLOWS</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">10+</div>
+        <div class="stat-label">INTEGRATIONS</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual reveal">
+      <div class="nexa-x">
+        <div class="x-ring"></div>
+        <div class="x-ring2"></div>
+        <div class="x-center">
+          <span class="x-letter">X</span>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="section-label">// WHAT IS NEXA</div>
+      <h2 class="section-title">Where All AI<br>Minds Connect</h2>
+      <p class="section-sub">NEXA is the intersection point of intelligence. The X in our name represents the convergence of AI agents, collaboration, and autonomous execution — all in one unified platform.</p>
+      <div class="about-points">
+        <div class="about-point">
+          <div class="point-icon">🧠</div>
+          <div class="point-text">
+            <h4>Central Intelligence Core</h4>
+            <p>NEXA Core acts as the master brain, orchestrating every agent to work in perfect sync.</p>
+          </div>
+        </div>
+        <div class="about-point">
+          <div class="point-icon">🔗</div>
+          <div class="point-text">
+            <h4>Modular Agent Architecture</h4>
+            <p>Plug in only the agents you need. Build, swap, and extend your AI workforce without friction.</p>
+          </div>
+        </div>
+        <div class="about-point">
+          <div class="point-icon">🚀</div>
+          <div class="point-text">
+            <h4>Zero-Code Automation</h4>
+            <p>Visual drag-and-drop workflows let anyone automate complex multi-step business operations.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AGENTS -->
+<section id="agents">
+  <div class="agents-container">
+    <div class="section-header reveal" style="text-align:center;max-width:600px;margin:0 auto 20px;">
+      <div class="section-label">// AI AGENT SYSTEM</div>
+      <h2 class="section-title">Six Agents.<br>One Intelligent Core.</h2>
+      <p class="section-sub" style="margin:0 auto;">Each agent is a specialist. Together, they form a complete AI-powered workforce that operates around the clock.</p>
+    </div>
+
+    <div class="agents-visual reveal">
+      <svg class="connections-svg" viewBox="0 0 700 600" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#1a6cff;stop-opacity:0.5"/>
+            <stop offset="100%" style="stop-color:#00e5a0;stop-opacity:0.5"/>
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+            <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <!-- Lines from center (350,300) to each agent -->
+        <line x1="350" y1="300" x2="350" y2="70" stroke="url(#lineGrad)" stroke-width="1" stroke-dasharray="4,4" opacity="0.6" filter="url(#glow)"/>
+        <line x1="350" y1="300" x2="570" y2="150" stroke="url(#lineGrad)" stroke-width="1" stroke-dasharray="4,4" opacity="0.6"/>
+        <line x1="350" y1="300" x2="570" y2="450" stroke="url(#lineGrad)" stroke-width="1" stroke-dasharray="4,4" opacity="0.6"/>
+        <line x1="350" y1="300" x2="350" y2="530" stroke="url(#lineGrad)" stroke-width="1" stroke-dasharray="4,4" opacity="0.6"/>
+        <line x1="350" y1="300" x2="130" y2="450" stroke="url(#lineGrad)" stroke-width="1" stroke-dasharray="4,4" opacity="0.6"/>
+        <line x1="350" y1="300" x2="130" y2="150" stroke="url(#lineGrad)" stroke-width="1" stroke-dasharray="4,4" opacity="0.6"/>
+        <!-- Animated dots on lines -->
+        <circle r="3" fill="#00e5a0" filter="url(#glow)">
+          <animateMotion dur="3s" repeatCount="indefinite" path="M350,300 L350,70"/>
+        </circle>
+        <circle r="3" fill="#1a6cff" filter="url(#glow)">
+          <animateMotion dur="3.5s" repeatCount="indefinite" path="M350,300 L570,150"/>
+        </circle>
+        <circle r="3" fill="#00e5a0" filter="url(#glow)">
+          <animateMotion dur="2.8s" repeatCount="indefinite" path="M350,300 L570,450"/>
+        </circle>
+        <circle r="3" fill="#0ea5e9" filter="url(#glow)">
+          <animateMotion dur="3.2s" repeatCount="indefinite" path="M350,300 L350,530"/>
+        </circle>
+        <circle r="3" fill="#00e5a0" filter="url(#glow)">
+          <animateMotion dur="2.5s" repeatCount="indefinite" path="M350,300 L130,450"/>
+        </circle>
+        <circle r="3" fill="#1a6cff" filter="url(#glow)">
+          <animateMotion dur="3.8s" repeatCount="indefinite" path="M350,300 L130,150"/>
+        </circle>
+      </svg>
+
+      <div class="core-node">
+        <span class="core-icon">✦</span>
+        <span class="core-label">NEXA<br>CORE</span>
+      </div>
+
+      <div class="agent-node n1">
+        <span class="agent-icon">🔍</span>
+        <span class="agent-label">INSIGHT<br>AGENT</span>
+      </div>
+      <div class="agent-node n2">
+        <span class="agent-icon">🎯</span>
+        <span class="agent-label">STRATEGY<br>AGENT</span>
+      </div>
+      <div class="agent-node n3">
+        <span class="agent-icon">✍️</span>
+        <span class="agent-label">CONTENT<br>AGENT</span>
+      </div>
+      <div class="agent-node n4">
+        <span class="agent-icon">🚀</span>
+        <span class="agent-label">EXECUTION<br>AGENT</span>
+      </div>
+      <div class="agent-node n5">
+        <span class="agent-icon">📈</span>
+        <span class="agent-label">OPTIMIZE<br>AGENT</span>
+      </div>
+      <div class="agent-node n6">
+        <span class="agent-icon">💬</span>
+        <span class="agent-label">CONVERSE<br>AGENT</span>
+      </div>
+    </div>
+
+    <div class="agent-info-panel reveal" style="margin-top:40px;">
+      <div class="agent-card">
+        <div class="card-icon-wrap">🔍</div>
+        <h3>Insight Agent</h3>
+        <p>Analyzes real-time data across channels to surface hidden business opportunities and competitive intelligence.</p>
+      </div>
+      <div class="agent-card">
+        <div class="card-icon-wrap">🎯</div>
+        <h3>Strategy Agent</h3>
+        <p>Builds marketing and business strategies using market data, audience analysis, and goal-setting frameworks.</p>
+      </div>
+      <div class="agent-card">
+        <div class="card-icon-wrap">✍️</div>
+        <h3>Content Agent</h3>
+        <p>Automatically generates articles, social posts, ads, and email campaigns tailored to your brand voice.</p>
+      </div>
+      <div class="agent-card">
+        <div class="card-icon-wrap">🚀</div>
+        <h3>Execution Agent</h3>
+        <p>Deploys campaigns, triggers automations, and executes workflows across platforms without human input.</p>
+      </div>
+      <div class="agent-card">
+        <div class="card-icon-wrap">📈</div>
+        <h3>Optimization Agent</h3>
+        <p>Continuously monitors performance and applies AI-driven improvements to maximize ROI over time.</p>
+      </div>
+      <div class="agent-card">
+        <div class="card-icon-wrap">💬</div>
+        <h3>Conversation Agent</h3>
+        <p>Handles customer service, lead qualification, and sales conversations with human-level precision 24/7.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="features-wrap">
+    <div class="section-header reveal">
+      <div class="section-label">// THE PLATFORM</div>
+      <h2 class="section-title">Everything You Need<br>to Build AI at Scale</h2>
+      <p class="section-sub">From no-code agent builders to enterprise-grade automation. NEXA grows with you.</p>
+    </div>
+
+    <div class="features-grid reveal">
+      <div class="feature-block">
+        <div class="feature-tag">AGENT BUILDER</div>
+        <h3>Build AI Agents Without Code</h3>
+        <p>Design and deploy custom AI agents through an intuitive visual interface. No machine learning expertise required — just define the goal, connect the tools, and launch.</p>
+        <div style="margin-top:20px;padding:16px;background:rgba(26,108,255,0.05);border:1px solid rgba(26,108,255,0.1);border-radius:12px;">
+          <div style="font-size:11px;font-family:'Space Mono',monospace;color:var(--green);margin-bottom:8px;">AGENT_DEPLOYED</div>
+          <div style="font-size:13px;color:var(--muted);">✓ Custom Insight Agent · 3 tools · Active</div>
+        </div>
+      </div>
+
+      <div class="feature-block">
+        <div class="feature-tag">AUTOMATION WORKFLOW</div>
+        <h3>Drag & Drop Automation</h3>
+        <p>Connect AI agents into powerful multi-step workflows. Visual pipelines that even non-technical teams can build in minutes.</p>
+        <div class="workflow-steps">
+          <div class="wf-step">💬 Customer Message <span class="wf-arrow" style="margin-left:auto">▶</span></div>
+          <div class="wf-step">🤖 AI Qualification Reply <span class="wf-arrow" style="margin-left:auto">▶</span></div>
+          <div class="wf-step">📊 Lead Capture & CRM <span class="wf-arrow" style="margin-left:auto">▶</span></div>
+          <div class="wf-step">🎯 Automated Follow-Up <span class="wf-arrow" style="margin-left:auto">▶</span></div>
+        </div>
+      </div>
+
+      <div class="feature-block">
+        <div class="feature-tag">AI MARKETPLACE</div>
+        <h3>Buy, Sell & Share Agents</h3>
+        <p>Access a growing library of ready-made AI agents built by the NEXA community. Deploy instantly or sell your own creations to thousands of users.</p>
+        <div class="integration-logos" style="margin-top:16px;">
+          <span class="int-badge">📢 Marketing AI</span>
+          <span class="int-badge">📈 Trading AI</span>
+          <span class="int-badge">✍️ Content AI</span>
+          <span class="int-badge">💼 Business AI</span>
+          <span class="int-badge">🛒 E-commerce AI</span>
+        </div>
+      </div>
+
+      <div class="feature-block">
+        <div class="feature-tag">INTEGRATIONS</div>
+        <h3>Connect Everything</h3>
+        <p>NEXA plugs into your existing stack. From messaging apps to e-commerce platforms — your agents work wherever your business lives.</p>
+        <div class="integration-logos">
+          <span class="int-badge">🌐 Website</span>
+          <span class="int-badge">💬 WhatsApp</span>
+          <span class="int-badge">✈️ Telegram</span>
+          <span class="int-badge">𝕏 Twitter</span>
+          <span class="int-badge">🛍️ Shopify</span>
+          <span class="int-badge">⚡ API</span>
+          <span class="int-badge">📧 Email</span>
+          <span class="int-badge">📊 Slack</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section id="usecases">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="section-header reveal" style="text-align:center;max-width:600px;margin:0 auto 60px;">
+      <div class="section-label">// USE CASES</div>
+      <h2 class="section-title">Who Is NEXA For?</h2>
+      <p class="section-sub" style="margin:0 auto;">From solo creators to enterprise teams — NEXA adapts to your scale and goals.</p>
+    </div>
+
+    <div class="cases-grid reveal">
+      <div class="case-card c1">
+        <span class="case-emoji">🏢</span>
+        <h3>Business Automation</h3>
+        <p>Let AI run your marketing, sales outreach, and customer follow-ups 24/7 — while you focus on growth.</p>
+      </div>
+      <div class="case-card c2">
+        <span class="case-emoji">🎬</span>
+        <h3>Content Creators</h3>
+        <p>Auto-generate content calendars, articles, and social posts that match your tone and keep audiences engaged.</p>
+      </div>
+      <div class="case-card c3">
+        <span class="case-emoji">🚀</span>
+        <h3>Startups</h3>
+        <p>Scale your growth marketing with an AI team that costs a fraction of human hires — and works non-stop.</p>
+      </div>
+      <div class="case-card c4">
+        <span class="case-emoji">🎧</span>
+        <h3>Customer Support</h3>
+        <p>Deploy AI chat agents that resolve queries, escalate issues intelligently, and keep your CSAT score high.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="section-header reveal" style="text-align:center;max-width:600px;margin:0 auto 64px;">
+      <div class="section-label">// ROADMAP</div>
+      <h2 class="section-title">The Path Forward</h2>
+      <p class="section-sub" style="margin:0 auto;">We're building the complete AI business operating system — one phase at a time.</p>
+    </div>
+
+    <div class="roadmap-track reveal">
+      <div class="phase active">
+        <div class="phase-dot">01</div>
+        <div class="phase-tag">NOW</div>
+        <h4>AI Agent Builder</h4>
+        <p>Visual agent creation, core workflows, and initial integrations launch.</p>
+      </div>
+      <div class="phase">
+        <div class="phase-dot">02</div>
+        <div class="phase-tag">NEXT</div>
+        <h4>Agent Marketplace</h4>
+        <p>Community-built agents available for instant deployment and monetization.</p>
+      </div>
+      <div class="phase">
+        <div class="phase-dot">03</div>
+        <div class="phase-tag">SOON</div>
+        <h4>Full Ecosystem</h4>
+        <p>Cross-agent collaboration, advanced analytics, and enterprise-grade tooling.</p>
+      </div>
+      <div class="phase">
+        <div class="phase-dot">04</div>
+        <div class="phase-tag">FUTURE</div>
+        <h4>AI Operating System</h4>
+        <p>NEXA becomes the complete autonomous business intelligence layer.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-content reveal">
+    <div class="section-label" style="margin-bottom:20px;">// GET STARTED</div>
+    <h2 class="cta-title">
+      The Future of Work<br>
+      <span style="background:linear-gradient(135deg,var(--blue2),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Is Autonomous</span>
+    </h2>
+    <p class="cta-sub">Join the builders, creators, and innovators deploying AI workforces on NEXA.<br>Your agents are waiting to be activated.</p>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+      <a href="#" class="btn-primary" style="font-size:16px;padding:16px 36px;">⚡ Start Building Free</a>
+      <a href="#" class="btn-secondary" style="font-size:16px;padding:16px 36px;">📖 Read the Docs</a>
+    </div>
+    <p style="margin-top:24px;font-size:12px;color:var(--muted);font-family:'Space Mono',monospace;">No credit card required · Free tier available · Deploy in minutes</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">NEX<span style="background:linear-gradient(135deg,#1a6cff,#00e5a0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">A</span></div>
+  <div class="footer-links">
+    <a href="#">Product</a>
+    <a href="#">Docs</a>
+    <a href="#">Marketplace</a>
+    <a href="#">Community</a>
+    <a href="#">Pricing</a>
+  </div>
+  <div class="footer-right">© 2026 NEXA · Connect Intelligence. Automate Everything.</div>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx+'px';
+  cursor.style.top = my+'px';
+});
+
+function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) *.12;
+  ring.style.left = rx+'px';
+  ring.style.top = ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+document.querySelectorAll('a,button,.agent-node,.agent-card,.case-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    ring.style.transform = 'translate(-50%,-50%) scale(1.8)';
+    ring.style.borderColor = 'rgba(0,229,160,0.8)';
+    cursor.style.transform = 'translate(-50%,-50%) scale(0.5)';
+  });
+  el.addEventListener('mouseleave', () => {
+    ring.style.transform = 'translate(-50%,-50%) scale(1)';
+    ring.style.borderColor = 'rgba(0,229,160,0.4)';
+    cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+  });
+});
+
+// Neural network canvas
+const canvas = document.getElementById('neural-canvas');
+const ctx = canvas.getContext('2d');
+let W,H,nodes=[];
+
+function resize() {
+  W = canvas.width = canvas.offsetWidth;
+  H = canvas.height = canvas.offsetHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+class Node {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random()*W;
+    this.y = Math.random()*H;
+    this.vx = (Math.random()-0.5)*0.4;
+    this.vy = (Math.random()-0.5)*0.4;
+    this.r = Math.random()*2+1;
+    this.life = 1;
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    if(this.x<0||this.x>W||this.y<0||this.y>H) this.reset();
+  }
+}
+
+for(let i=0;i<55;i++) nodes.push(new Node());
+
+function drawNeural() {
+  ctx.clearRect(0,0,W,H);
+  nodes.forEach(n => n.update());
+  for(let i=0;i<nodes.length;i++) {
+    for(let j=i+1;j<nodes.length;j++) {
+      const dx=nodes[i].x-nodes[j].x, dy=nodes[i].y-nodes[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<160) {
+        const alpha = (1-d/160)*0.2;
+        const grad = ctx.createLinearGradient(nodes[i].x,nodes[i].y,nodes[j].x,nodes[j].y);
+        grad.addColorStop(0,`rgba(26,108,255,${alpha})`);
+        grad.addColorStop(1,`rgba(0,229,160,${alpha})`);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(nodes[i].x,nodes[i].y);
+        ctx.lineTo(nodes[j].x,nodes[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+  nodes.forEach(n => {
+    ctx.beginPath();
+    ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+    ctx.fillStyle = `rgba(0,229,160,0.5)`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawNeural);
+}
+drawNeural();
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.15 });
+reveals.forEach(r => io.observe(r));
+
+// Floating particles in hero
+const hero = document.getElementById('hero');
+for(let i=0;i<20;i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random()*3+1;
+  p.style.cssText = `
+    width:${size}px;height:${size}px;
+    left:${Math.random()*100}%;
+    bottom:${-10}px;
+    background:${Math.random()>0.5?'rgba(26,108,255,0.4)':'rgba(0,229,160,0.4)'};
+    animation-duration:${Math.random()*20+15}s;
+    animation-delay:${Math.random()*15}s;
+  `;
+  hero.appendChild(p);
+}
+</script>
+</body>
+</html>
